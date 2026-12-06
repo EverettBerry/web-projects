@@ -113,9 +113,13 @@ export async function findRecipes(env, picks) {
         ...(container ? { container } : {}),
       });
       if (msg.container && msg.container.id) container = msg.container.id;
+      // Search results can come back in web search blocks or, with the search tool's
+      // built-in filtering, inside code execution output, so collect every
+      // cookinglight.com link from the tool results.
       for (const block of msg.content) {
-        if (block.type === 'web_search_tool_result' && Array.isArray(block.content)) {
-          for (const r of block.content) if (r.url) seen.add(r.url.replace(/[?#].*$/, '').replace(/\/$/, ''));
+        if (block.type === 'text') continue;
+        for (const m of JSON.stringify(block).matchAll(/https?:\/\/(?:www\.)?cookinglight\.com\/[^\s"'<>\\)]+/g)) {
+          seen.add(m[0].replace(/[?#].*$/, '').replace(/\/$/, '').replace(/^http:/, 'https:').replace('//cookinglight.com', '//www.cookinglight.com'));
         }
       }
       if (msg.stop_reason !== 'pause_turn') break;
@@ -127,7 +131,8 @@ export async function findRecipes(env, picks) {
   if (msg.stop_reason === 'refusal') throw new ExtractError(422, "Couldn't find recipes for those items. Try picking different ones.");
   const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
   const pickSet = new Set(picks.map(p => p.toLowerCase()));
-  return parseJsonArray(text)
+  const proposed = parseJsonArray(text);
+  const recipes = proposed
     .map(r => ({
       title: String(r.title || '').slice(0, 120),
       url: String(r.url || ''),
@@ -138,9 +143,12 @@ export async function findRecipes(env, picks) {
     .filter(r => {
       let u;
       try { u = new URL(r.url); } catch { return false; }
-      const clean = `${u.origin}${u.pathname}`.replace(/\/$/, '');
+      const clean = `https://www.cookinglight.com${u.pathname}`.replace(/\/$/, '');
       return r.title && u.hostname.endsWith(RECIPE_SITE) && seen.has(clean);
     });
+  // Counts that explain an empty result: links the search returned, recipes Claude proposed.
+  const debug = { searchLinks: seen.size, proposed: proposed.length, stop: msg.stop_reason, blocks: [...new Set(msg.content.map(b => b.type))].join(',') };
+  return { recipes, debug };
 }
 
 export function checkCode(request, env) {
