@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
       else {
         try {
           const { recipes, debug } = await findRecipes(env, picks);
-          result = recipes.length ? { recipes } : { error: "Couldn't find Cooking Light recipes for those items. Try picking a few different ones.", debug };
+          result = recipes.length ? { recipes, debug } : { error: "Couldn't find Cooking Light recipes for those items. Try picking a few different ones.", debug };
         } catch (err) {
           result = { error: err instanceof ExtractError ? err.message : 'Something went wrong. Try again.' };
         }
