@@ -150,7 +150,7 @@ export async function findRecipes(env, picks) {
       return r.title && u.hostname.endsWith(RECIPE_SITE) && seen.has(clean);
     });
   // Counts that explain an empty result: links the search returned, recipes Claude proposed.
-  const debug = { searchLinks: seen.size, proposed: proposed.length, stop: msg.stop_reason, blocks: [...new Set(msg.content.map(b => b.type))].join(','), dropped: proposed.map(r => r.url).filter(u => !recipes.some(k => k.url === u)), sample: [...seen].slice(0, 40), text: text.slice(0, 2000), queries: msg.content.filter(b => b.type === 'server_tool_use').map(b => JSON.stringify(b.input)).slice(0, 12) };
+  const debug = { searchLinks: seen.size, proposed: proposed.length, stop: msg.stop_reason };
   return { recipes, debug };
 }
 
