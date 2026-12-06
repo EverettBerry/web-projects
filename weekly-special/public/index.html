@@ -126,7 +126,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
   <header>
     <div class="dateline" id="dateline"></div>
     <h1>The Weekly Special</h1>
-    <p class="tagline">Pick what's on sale this week, and we'll find Cooking Light recipes to cook with it.</p>
+    <p class="tagline">Pick what's on sale this week, and we'll find recipes to cook with it.</p>
   </header>
 
   <section class="card" id="setup">
@@ -161,8 +161,9 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
     </section>
 
     <section id="recipesSection" hidden>
-      <h2>Recipes from Cooking Light</h2>
+      <h2>Recipes</h2>
       <div id="recipes"></div>
+      <div class="next" id="moreWrap" hidden><button class="btn plain" id="moreBtn">Show more recipes</button></div>
     </section>
 
     <section id="listSection" hidden>
@@ -198,7 +199,7 @@ const DEFAULT_STATE = {
 let state = load();
 let busy = null;           // what's loading in the status card
 let problem = '';          // last error, shown in the status card
-let searching = false;     // recipe search running
+let searching = false;     // recipe search running: false, 'new' or 'more'
 let recipeProblem = '';
 
 function load() {
@@ -311,23 +312,27 @@ function useAd(items, source) {
   save();
 }
 
-async function findRecipes() {
+// A new search replaces the recipes; "more" adds a batch the page hasn't shown yet.
+async function findRecipes(more) {
   const items = pickedNames();
-  if (!items.length) return;
-  searching = true;
+  if (!items.length || searching) return;
+  searching = more ? 'more' : 'new';
   recipeProblem = '';
-  state.recipes = [];
-  state.added = {};
-  save();
+  if (!more) {
+    state.recipes = [];
+    state.added = {};
+    save();
+  }
   render();
-  $('#recipesSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!more) $('#recipesSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
   try {
     const { recipes } = await api('/api/recipes', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ items }),
+      body: JSON.stringify({ items, exclude: more ? state.recipes.map(r => r.url) : [] }),
     });
-    state.recipes = recipes;
+    const shown = new Set(state.recipes.map(r => r.url));
+    state.recipes = state.recipes.concat(recipes.filter(r => !shown.has(r.url)));
     save();
   } catch (e) {
     recipeProblem = e.message;
@@ -477,7 +482,7 @@ function recipeCard(r) {
   const added = !!state.added[r.url];
   return `<li class="card recipe">
     <h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></h3>
-    <div class="meta">Cooking Light${r.minutes ? ` · ${r.minutes} min` : ''}</div>
+    <div class="meta">${esc(r.source || 'Recipe')}${r.minutes ? ` · ${r.minutes} min` : ''}</div>
     ${r.uses.length ? `<div class="uses">${r.uses.map(u => `<span class="sale-tag">${esc(u)}</span>`).join('')}</div>` : ''}
     ${r.alsoNeed.length ? `<p class="need">Also needs: ${esc(r.alsoNeed.join(', '))}</p>` : ''}
     <div class="row">
@@ -491,13 +496,11 @@ function renderRecipes() {
   const show = searching || recipeProblem || state.recipes.length;
   $('#recipesSection').hidden = !show;
   if (!show) return;
-  if (searching) {
-    $('#recipes').innerHTML = `<div class="card"><span class="spinner"></span>Searching Cooking Light for recipes with your picks. This takes about a minute.</div>`;
-  } else if (recipeProblem) {
-    $('#recipes').innerHTML = `<div class="card" style="color:var(--accent)">${esc(recipeProblem)}</div>`;
-  } else {
-    $('#recipes').innerHTML = `<ul class="recipes">${state.recipes.map(recipeCard).join('')}</ul>`;
-  }
+  const waiting = `<div class="card"><span class="spinner"></span>Searching recipe sites for dinners with your picks. This takes about a minute.</div>`;
+  const trouble = recipeProblem ? `<div class="card" style="color:var(--accent)">${esc(recipeProblem)}</div>` : '';
+  const cards = state.recipes.length ? `<ul class="recipes">${state.recipes.map(recipeCard).join('')}</ul>` : '';
+  $('#recipes').innerHTML = searching === 'new' ? waiting : cards + (searching === 'more' ? `<div style="margin-top:12px">${waiting}</div>` : trouble);
+  $('#moreWrap').hidden = !state.recipes.length || !!searching;
 }
 
 // The list: picked sale items, then other ingredients from recipes on the list.
@@ -612,7 +615,8 @@ document.addEventListener('click', e => {
     t.closest('li').classList.toggle('done', t.checked);
     return;
   }
-  if (t.id === 'findBtn') return findRecipes();
+  if (t.id === 'findBtn') return findRecipes(false);
+  if (t.id === 'moreBtn') return findRecipes(true);
   if (t.id === 'photoBtn') return $('#adPhotos').click();
   if (t.id === 'reloadBtn') { state.adSource = null; return loadAd(); }
   if (t.id === 'shareBtn') {

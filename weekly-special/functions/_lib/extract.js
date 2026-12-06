@@ -70,16 +70,20 @@ export async function extractItems(env, content, effort) {
   })).filter(x => x.name);
 }
 
-const RECIPE_SITE = 'cookinglight.com';
-
-const recipePrompt = picks => `Find Cooking Light dinner recipes for a family of four that use these grocery items, which are on sale this week:
+const recipePrompt = (picks, exclude) => `Find dinner recipes for a family of four that use these grocery items, which are on sale this week:
 ${picks.map(p => `- ${p}`).join('\n')}
 
-Search cookinglight.com for each item, and open Cooking Light roundup pages (like "best chicken recipes") when they list better matches. Pick 5 dinner main dishes, each a single recipe page (a URL under cookinglight.com/recipes/). Each recipe should feature at least one of the items above; recipes that use several are better, and together they should cover as many of the items as you can. Vary the main dish, and skip desserts, drinks and side dishes.
+Search the web for each item and pick 8 dinner main dishes, each a single recipe page from a well-known recipe site or food blog (not a roundup list, video or forum). Each recipe should feature at least one of the items above; recipes that use several are better, and together they should cover as many of the items as you can. Vary the main dish, mix several different sites, and skip desserts, drinks and side dishes.${exclude.length ? `
+
+She has already seen these, so don't include them:
+${exclude.map(u => `- ${u}`).join('\n')}` : ''}
 
 Reply with only a JSON array, no other text:
-[{"title": "...", "url": "https://www.cookinglight.com/recipes/...", "uses": ["items from the list above that the recipe uses, worded exactly as listed"], "alsoNeed": ["other main ingredients to buy, short, max 8, skip salt, pepper, oil and water"], "minutes": total time as a number or null}]
+[{"title": "...", "url": "...", "source": "site or blog name, e.g. Budget Bytes", "uses": ["items from the list above that the recipe uses, worded exactly as listed"], "alsoNeed": ["other main ingredients to buy, short, max 8, skip salt, pepper, oil and water"], "minutes": total time as a number or null}]
 Use only URLs that appeared in your search results.`;
+
+// Comparable form of a link: no scheme, "www.", query, fragment or trailing slash.
+const linkKey = u => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
 
 function parseJsonArray(text) {
   const start = text.indexOf('['), end = text.lastIndexOf(']');
@@ -92,15 +96,15 @@ function parseJsonArray(text) {
   }
 }
 
-// Searches Cooking Light for recipes that use the picked sale items. Only URLs
-// that came back from the search or a fetched Cooking Light page are kept.
-export async function findRecipes(env, picks) {
+// Searches the web for recipes that use the picked sale items. Only URLs that
+// came back from a search or a fetched page are kept, so every link is real.
+export async function findRecipes(env, picks, exclude = []) {
   const claude = client(env);
   const tools = [
-    { type: 'web_search_20260318', name: 'web_search', max_uses: 8, allowed_domains: [RECIPE_SITE] },
-    { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 4, allowed_domains: [RECIPE_SITE] },
+    { type: 'web_search_20260318', name: 'web_search', max_uses: 10 },
+    { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 4 },
   ];
-  const messages = [{ role: 'user', content: recipePrompt(picks) }];
+  const messages = [{ role: 'user', content: recipePrompt(picks, exclude) }];
   const seen = new Set();
   let msg, container;
   try {
@@ -117,13 +121,11 @@ export async function findRecipes(env, picks) {
       });
       if (msg.container && msg.container.id) container = msg.container.id;
       // Search results can come back in web search blocks or, with the search tool's
-      // built-in filtering, inside code execution output, so collect every
-      // cookinglight.com link from the tool results.
+      // built-in filtering, inside code execution output, so collect every link
+      // found in the tool results.
       for (const block of msg.content) {
         if (block.type === 'text') continue;
-        for (const m of JSON.stringify(block).matchAll(/https?:\/\/(?:www\.)?cookinglight\.com\/[^\s"'<>\\)]+/g)) {
-          seen.add(m[0].replace(/[?#].*$/, '').replace(/\/$/, '').replace(/^http:/, 'https:').replace('//cookinglight.com', '//www.cookinglight.com'));
-        }
+        for (const m of JSON.stringify(block).matchAll(/https?:\/\/[^\s"'<>\\)]+/g)) seen.add(linkKey(m[0]));
       }
       if (msg.stop_reason !== 'pause_turn') break;
       messages.push({ role: 'assistant', content: msg.content });
@@ -134,21 +136,24 @@ export async function findRecipes(env, picks) {
   if (msg.stop_reason === 'refusal') throw new ExtractError(422, "Couldn't find recipes for those items. Try picking different ones.");
   const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
   const pickSet = new Set(picks.map(p => p.toLowerCase()));
+  const excluded = new Set(exclude.map(linkKey));
   const proposed = parseJsonArray(text);
   const recipes = proposed
-    .map(r => ({
-      title: String(r.title || '').slice(0, 120),
-      url: String(r.url || ''),
-      uses: (Array.isArray(r.uses) ? r.uses : []).map(String).filter(u => pickSet.has(u.toLowerCase())),
-      alsoNeed: (Array.isArray(r.alsoNeed) ? r.alsoNeed : []).map(s => String(s).slice(0, 60)).slice(0, 10),
-      minutes: Number(r.minutes) > 0 ? Math.round(Number(r.minutes)) : null,
-    }))
-    .filter(r => {
-      let u;
-      try { u = new URL(r.url); } catch { return false; }
-      const clean = `https://www.cookinglight.com${u.pathname}`.replace(/\/$/, '');
-      return r.title && u.hostname.endsWith(RECIPE_SITE) && seen.has(clean);
-    });
+    .map(r => {
+      let host = '';
+      try { host = new URL(String(r.url)).hostname.replace(/^www\./, ''); } catch { /* checked below */ }
+      return {
+        title: String(r.title || '').slice(0, 120),
+        url: String(r.url || ''),
+        source: String(r.source || host).slice(0, 40),
+        uses: (Array.isArray(r.uses) ? r.uses : []).map(String).filter(u => pickSet.has(u.toLowerCase())),
+        alsoNeed: (Array.isArray(r.alsoNeed) ? r.alsoNeed : []).map(s => String(s).slice(0, 60)).slice(0, 10),
+        minutes: Number(r.minutes) > 0 ? Math.round(Number(r.minutes)) : null,
+        host,
+      };
+    })
+    .filter(r => r.title && r.host && /^https:\/\//.test(r.url) && seen.has(linkKey(r.url)) && !excluded.has(linkKey(r.url)))
+    .map(({ host, ...r }) => r);
   // Counts that explain an empty result: links the search returned, recipes Claude proposed.
   const debug = { searchLinks: seen.size, proposed: proposed.length, stop: msg.stop_reason };
   return { recipes, debug };
