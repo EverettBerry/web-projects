@@ -86,40 +86,47 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 
-.dinners { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.dinner .meta { font-size: 14px; color: var(--muted); margin: 4px 0 8px; }
-.dinner .uses { font-size: 14px; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.dinner .body { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; font-size: 15px; }
-.dinner .body ul, .dinner .body ol { padding-left: 20px; margin: 4px 0 12px; }
-.dinner .body li { margin-bottom: 4px; }
 .sale-tag { display: inline-block; font-size: 12px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 9px; line-height: 20px; }
-.tip { color: var(--good); }
-.src { font-size: 14px; font-weight: 700; color: var(--accent); }
 
-.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 4px 0 14px; padding: 12px 6px; background: var(--soft); border-radius: 14px; }
-.totals .num { font-size: 1.45rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.totals .lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
-.totals .save .num { color: var(--good); }
 .cat { font-size: 13px; font-weight: 800; color: var(--muted); margin: 18px 0 4px; }
 .shop { list-style: none; margin: 0; padding: 0; }
 .shop li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .shop li:last-child { border-bottom: 0; }
 .shop input[type=checkbox] { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--good); }
 .shop .what { font-size: 15px; font-weight: 700; }
-.shop .sub { font-size: 13px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.shop .sub button { appearance: none; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; }
-.shop .cost { font-size: 15px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .shop li.done .what { text-decoration: line-through; color: var(--muted); }
-.strike { text-decoration: line-through; }
 .empty { color: var(--muted); }
+
+.picks .aisle { font-size: 13px; font-weight: 800; color: var(--muted); margin: 18px 0 6px; }
+.picks .aisle:first-child { margin-top: 4px; }
+.pick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pick { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 11px 12px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; }
+.pick input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.pick .name { font-weight: 700; line-height: 1.3; }
+.pick .deal { font-size: 14px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+.pick:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.more-items { margin-top: 16px; }
+.more-items > summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--muted); }
+.more-items .pick-list { margin-top: 10px; }
+.find-bar { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); margin-top: 16px; display: flex; gap: 8px; align-items: center; justify-content: space-between; background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 8px 8px 18px; box-shadow: var(--shadow); }
+.find-bar .count { font-weight: 700; font-size: 14px; }
+.find-bar .btn[disabled] { opacity: .45; }
+
+.recipes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.recipe h3 a { color: inherit; text-decoration: none; }
+.recipe .meta { font-size: 14px; color: var(--muted); margin: 4px 0 10px; }
+.recipe .uses { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.recipe .need { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+.btn.added { background: var(--good); }
+.shop li { grid-template-columns: auto 1fr; }
+.shop .deal { font-size: 13px; color: var(--accent); font-weight: 700; }
 </style>
-</head>
 <body>
 <div class="wrap">
   <header>
     <div class="dateline" id="dateline"></div>
     <h1>The Weekly Special</h1>
-    <p class="tagline">Five dinners for four, built from what's on sale this week.</p>
+    <p class="tagline">Pick what's on sale this week, and we'll find Cooking Light recipes to cook with it.</p>
   </header>
 
   <section class="card" id="setup">
@@ -141,333 +148,64 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
       <h2>Enter the access code</h2>
       <input id="code" autocomplete="off" autocapitalize="off" placeholder="Ask whoever set this up" aria-label="Access code">
       <p class="hint">You only need to enter it once on this phone.</p>
-      <div class="next"><button class="btn" data-next>Show my week</button></div>
+      <div class="next"><button class="btn" data-next>Show the sale</button></div>
     </div>
   </section>
 
   <div id="results" hidden>
-  <section class="card status" id="status"></section>
-  <input type="file" id="adPhotos" accept="image/*" multiple hidden>
+    <section class="card status" id="status"></section>
+    <input type="file" id="adPhotos" accept="image/*" multiple hidden>
 
-  <section id="dinnersSection">
-    <div class="spread"><h2>This week's dinners</h2><button class="btn sm plain" id="replanBtn">Start over</button></div>
-    <ul class="dinners" id="dinners"></ul>
-  </section>
+    <section class="card picks" id="saleSection" hidden>
+      <h2>What's on sale</h2>
+      <p class="hint" style="margin:-4px 0 6px">Tick the items you'd like to cook with this week.</p>
+      <div id="saleList"></div>
+      <div class="find-bar">
+        <span class="count" id="pickCount"></span>
+        <button class="btn" id="findBtn">Find recipes</button>
+      </div>
+    </section>
 
-  <section id="listSection">
-    <div class="card">
-      <div class="spread" style="margin-bottom:8px"><h2 style="margin:0">Shopping list</h2><button class="btn sm" id="shareBtn">Share</button></div>
-      <div id="list"></div>
-      <div class="small sans" id="shareFlash"></div>
-    </div>
-  </section>
+    <section id="recipesSection" hidden>
+      <h2>Recipes from Cooking Light</h2>
+      <div id="recipes"></div>
+    </section>
+
+    <section id="listSection" hidden>
+      <div class="card">
+        <div class="spread" style="margin-bottom:8px"><h2 style="margin:0">Shopping list</h2><button class="btn sm" id="shareBtn">Share</button></div>
+        <div id="list"></div>
+        <div class="small" id="shareFlash"></div>
+      </div>
+    </section>
   </div>
 </div>
 
 <script type="module">
-import { CATS, ITEMS } from './catalog.js';
-
-const CATALOG = {};
-for (const [key, n, u, st, b, c, f, a] of ITEMS) {
-  CATALOG[key] = { key, n, u, s: st, b, c, f: f ? f.split(' ') : [], a: (a || '').split('|').filter(Boolean) };
-}
-
-/* ---------- Recipes ----------
-   Quantities are for 4 servings, in the catalog item's unit.
-   opt = toppings that are fine to leave off. */
-const RECIPES = [];
-function R(id, name, time, active, ings, opt, pantry, steps) {
-  RECIPES.push({ id, name, time, active: active || time, ings, opt, pantry, steps });
-}
-R('sheet_chicken', 'Sheet-Pan Lemon Chicken & Potatoes', 45, 15,
-  { chicken_thigh: 2, potatoes: 1.5, green_beans: 1, lemon: 1, garlic: .25 }, [],
-  ['olive oil', 'salt & pepper', 'dried oregano'],
-  ['Heat oven to 425°F. Cut potatoes into 1-inch chunks.',
-   'Toss potatoes and chicken with oil, minced garlic, oregano, salt and pepper on a sheet pan. Roast 20 minutes.',
-   'Add green beans, squeeze half the lemon over everything, and roast 15 more minutes until the chicken reaches 165°F.',
-   'Serve with the rest of the lemon cut into wedges.']);
-R('chicken_stirfry', 'Chicken & Broccoli Stir-Fry', 25, 0,
-  { chicken_breast: 1.5, broccoli: 1, bell_pepper: 1, rice: .5, garlic: .25, green_onion: 1 }, ['green_onion'],
-  ['soy sauce', 'honey', 'cornstarch', 'vegetable oil'],
-  ['Start the rice.',
-   'Slice chicken thin and toss with 1 Tbsp cornstarch and a pinch of salt.',
-   'Stir-fry the chicken in a hot oiled skillet 5–6 minutes and set aside. Stir-fry broccoli and pepper 4 minutes.',
-   'Return the chicken, add garlic, 3 Tbsp soy sauce and 1 Tbsp honey, and toss 1 minute. Top with green onions and serve over rice.']);
-R('fajitas', 'Chicken Fajitas', 30, 0,
-  { chicken_breast: 1.5, bell_pepper: 3, onion: 1, flour_tortilla: 1, sour_cream: 1, lime: 2 }, ['sour_cream'],
-  ['chili powder', 'cumin', 'vegetable oil', 'salt'],
-  ['Slice chicken, peppers and onion into strips.',
-   'Toss chicken with 2 tsp chili powder, 1 tsp cumin, salt and the juice of 1 lime.',
-   'Sear chicken in a hot oiled skillet 6–7 minutes and remove. Cook peppers and onion 5 minutes until charred at the edges.',
-   'Return the chicken, squeeze over the second lime, and serve in warm tortillas with sour cream.']);
-R('tortilla_soup', 'Chicken Tortilla Soup', 40, 15,
-  { chicken_breast: 1, broth: 2, canned_tomatoes: 1, black_beans: 1, corn: 2, onion: 1, corn_tortilla: .5, avocado: 1, cilantro: 1, lime: 1 }, ['avocado', 'cilantro'],
-  ['cumin', 'chili powder', 'vegetable oil', 'salt'],
-  ['Cook diced onion in oil 5 minutes. Stir in 1 tsp each cumin and chili powder.',
-   'Add broth, tomatoes, rinsed beans and whole chicken breasts. Simmer 20 minutes.',
-   'Shred the chicken with two forks, stir in corn cut from the cob, and simmer 5 minutes. Add lime juice and salt.',
-   'Cut tortillas into strips and bake at 400°F for 8 minutes until crisp. Top bowls with the strips, avocado and cilantro.']);
-R('salmon', 'Lemon Garlic Salmon with Asparagus', 25, 0,
-  { salmon: 1.5, asparagus: 1, lemon: 1, garlic: .25, rice: .5, butter: .125 }, ['butter'],
-  ['olive oil', 'salt & pepper'],
-  ['Start the rice. Heat oven to 400°F.',
-   'Lay salmon and asparagus on a sheet pan. Drizzle with oil, minced garlic, salt and pepper.',
-   'Top the salmon with thin lemon slices and small pats of butter. Roast 12–15 minutes until it flakes.',
-   'Serve over rice with the pan juices spooned on top.']);
-R('shrimp_tacos', 'Shrimp Tacos with Lime Slaw', 25, 0,
-  { shrimp: 1, cabbage: 1, lime: 2, corn_tortilla: 1, avocado: 1, sour_cream: 1, cilantro: 1 }, ['sour_cream', 'cilantro'],
-  ['chili powder', 'garlic powder', 'vegetable oil', 'salt'],
-  ['Shred the cabbage and toss with juice of 1 lime, a pinch of salt and chopped cilantro.',
-   'Season shrimp with chili powder, garlic powder and salt. Cook in a hot oiled skillet 2 minutes per side.',
-   'Stir a squeeze of lime into the sour cream for a quick crema.',
-   'Warm the tortillas and fill with shrimp, slaw, avocado and crema.']);
-R('shrimp_pasta', 'Garlic Butter Shrimp Pasta', 25, 0,
-  { shrimp: 1, pasta: 1, butter: .25, garlic: .5, spinach: 1, lemon: 1, parmesan: .5 }, ['parmesan'],
-  ['red pepper flakes', 'salt & pepper'],
-  ['Boil pasta in salted water. Save 1 cup of the water before draining.',
-   'Melt butter in a large skillet. Add minced garlic and a pinch of pepper flakes for 1 minute.',
-   'Add shrimp and cook 2–3 minutes until pink. Stir in spinach until wilted.',
-   'Toss in the pasta, lemon juice, parmesan and splashes of pasta water until glossy.']);
-R('beef_tacos', 'Weeknight Beef Tacos', 20, 0,
-  { ground_beef: 1, corn_tortilla: 1, cheddar: 1, romaine: 1, tomatoes: .5, sour_cream: 1, salsa: 1 }, ['cheddar', 'sour_cream'],
-  ['chili powder', 'cumin', 'garlic powder', 'salt'],
-  ['Brown the beef in a skillet, breaking it up, about 8 minutes. Drain the fat.',
-   'Add 1 Tbsp chili powder, 1 tsp cumin, ½ tsp garlic powder, salt and ⅓ cup water. Simmer 3 minutes.',
-   'Shred the lettuce and dice the tomatoes.',
-   'Warm the tortillas and build tacos with beef, lettuce, tomato, cheese, sour cream and salsa.']);
-R('spaghetti', 'Spaghetti & Meat Sauce', 35, 15,
-  { ground_beef: 1, pasta: 1, marinara: 1, onion: 1, garlic: .25, parmesan: .5 }, ['parmesan'],
-  ['olive oil', 'Italian seasoning', 'salt & pepper'],
-  ['Brown the beef with diced onion, about 8 minutes. Drain.',
-   'Add garlic and Italian seasoning for 1 minute, then the marinara. Simmer 15 minutes.',
-   'Meanwhile, boil the pasta in salted water.',
-   'Serve the sauce over pasta with parmesan.']);
-R('burgers', 'Cheeseburgers & Oven Fries', 35, 20,
-  { ground_beef: 1.5, buns: 1, cheddar: .5, romaine: .5, tomatoes: .5, potatoes: 2 }, ['cheddar'],
-  ['olive oil', 'salt & pepper', 'ketchup & mustard'],
-  ['Heat oven to 450°F. Cut potatoes into wedges, toss with oil and salt, and roast 30 minutes, flipping once.',
-   'Shape the beef into 4 patties and season well with salt and pepper.',
-   'Cook patties in a hot skillet 4 minutes per side. Top with cheese for the last minute, covered.',
-   'Serve on buns with lettuce, tomato and the fries.']);
-R('beef_stew', 'Old-Fashioned Beef Stew', 150, 25,
-  { beef_stew: 2, potatoes: 1.5, carrots: 1, onion: 1, celery: .5, broth: 1, canned_tomatoes: 1 }, [],
-  ['flour', 'olive oil', 'thyme', 'bay leaf', 'salt & pepper'],
-  ['Toss the beef with 2 Tbsp flour, salt and pepper. Brown in batches in an oiled Dutch oven.',
-   'Add diced onion and celery for 5 minutes, then the broth, tomatoes, thyme and a bay leaf.',
-   'Cover and simmer gently for 1½ hours.',
-   'Add chunks of potato and carrot and simmer 30–40 minutes more until tender.']);
-R('stuffed_peppers', 'Stuffed Peppers', 60, 20,
-  { ground_turkey: 1, bell_pepper: 4, rice: .25, canned_tomatoes: 1, mozzarella: 1, onion: 1 }, ['mozzarella'],
-  ['Italian seasoning', 'olive oil', 'salt & pepper'],
-  ['Heat oven to 375°F. Cook the rice. Halve the peppers and remove the seeds.',
-   'Brown the turkey with diced onion, then stir in the tomatoes, rice and seasoning.',
-   'Fill the pepper halves, cover with foil and bake 30 minutes.',
-   'Uncover, top with mozzarella and bake 10 minutes more.']);
-R('turkey_chili', 'Turkey Chili', 45, 15,
-  { ground_turkey: 1, kidney_beans: 2, canned_tomatoes: 2, onion: 1, bell_pepper: 1, cheddar: .5, sour_cream: 1 }, ['cheddar', 'sour_cream'],
-  ['chili powder', 'cumin', 'olive oil', 'salt'],
-  ['Brown the turkey with diced onion and pepper.',
-   'Add 2 Tbsp chili powder and 1 tsp cumin and cook 1 minute.',
-   'Add the tomatoes and drained beans. Simmer 25 minutes.',
-   'Season with salt and serve with cheese and sour cream.']);
-R('pork_apples', 'Pork Chops with Apples & Sweet Potatoes', 40, 20,
-  { pork_chop: 2, apples: 1, sweet_potato: 2, onion: 1, butter: .125 }, ['butter'],
-  ['olive oil', 'cinnamon', 'salt & pepper'],
-  ['Heat oven to 425°F. Cube the sweet potatoes, toss with oil and salt, and roast 25–30 minutes.',
-   'Season the chops and sear in an oiled skillet 4–5 minutes per side to 145°F. Rest on a plate.',
-   'In the same pan, cook sliced onion and apples in butter with a pinch of cinnamon for 6–8 minutes.',
-   'Spoon the apples over the chops and serve with the sweet potatoes.']);
-R('sausage_skillet', 'Sausage, Peppers & Potatoes', 35, 0,
-  { sausage: 1, potatoes: 1.5, bell_pepper: 2, onion: 1 }, [],
-  ['olive oil', 'paprika', 'salt & pepper'],
-  ['Dice the potatoes and cook covered in an oiled skillet 12 minutes, stirring now and then.',
-   'Add sliced sausage, peppers and onion with 1 tsp paprika.',
-   'Cook uncovered 10–12 minutes until the potatoes are crisp and the peppers soft. Season to taste.']);
-R('carnitas', 'Slow-Cooker Carnitas Bowls', 300, 20,
-  { pork_shoulder: 3, rice: .5, black_beans: 1, lime: 2, onion: 1, cilantro: 1, salsa: 1, avocado: 1 }, ['cilantro', 'avocado'],
-  ['cumin', 'dried oregano', 'garlic powder', 'salt'],
-  ['Rub the pork with 2 tsp salt, 1 tsp cumin, oregano and garlic powder. Put it in the slow cooker with a quartered onion and the juice of 1 lime.',
-   'Cook on low 8 hours or high 5 hours.',
-   'Shred the pork, then broil on a sheet pan 5 minutes to crisp the edges.',
-   'Serve over rice with warm beans, salsa, avocado, cilantro and lime.']);
-R('bacon_frittata', 'Bacon, Potato & Spinach Frittata', 35, 0,
-  { eggs: 1, bacon: .5, potatoes: .75, spinach: .5, cheddar: .5, bread: 1 }, ['cheddar', 'bread'],
-  ['salt & pepper'],
-  ['Heat oven to 400°F. Cook chopped bacon in an oven-safe skillet, then remove it, leaving 1 Tbsp fat.',
-   'Cook diced potatoes in the fat, covered, 10 minutes. Add the spinach to wilt.',
-   'Whisk 10 eggs with salt and pepper, pour over the vegetables, and sprinkle with bacon and cheese.',
-   'Cook 2 minutes on the stove, then bake 12–15 minutes until set. Serve with toast.']);
-R('veggie_frittata', 'Garden Veggie Frittata', 30, 0,
-  { eggs: 1, spinach: 1, mushrooms: 1, bell_pepper: 1, onion: .5, cheddar: .5 }, ['cheddar'],
-  ['olive oil', 'salt & pepper'],
-  ['Heat oven to 400°F.',
-   'Sauté sliced mushrooms, pepper and onion in oil in an oven-safe skillet 6 minutes. Add spinach to wilt.',
-   'Whisk 10 eggs with salt and pepper, pour over the vegetables, and top with cheese.',
-   'Cook 2 minutes on the stove, then bake 12–15 minutes until set.']);
-R('sweet_potato_tacos', 'Sweet Potato & Black Bean Tacos', 35, 15,
-  { sweet_potato: 1.5, black_beans: 2, corn_tortilla: 1, avocado: 1, lime: 1, cilantro: 1, onion: .5, sour_cream: 1 }, ['sour_cream', 'cilantro'],
-  ['olive oil', 'chili powder', 'cumin', 'salt'],
-  ['Heat oven to 425°F. Cube the sweet potatoes, toss with oil, chili powder, cumin and salt, and roast 25 minutes.',
-   'Warm the drained beans in a small pot with a pinch of cumin and salt.',
-   'Finely dice the onion. Mash the avocado with lime juice and salt.',
-   'Fill warm tortillas with sweet potato, beans, avocado, onion, cilantro and sour cream.']);
-R('chickpea_curry', 'Chickpea Coconut Curry', 30, 0,
-  { chickpeas: 2, coconut_milk: 1, spinach: 1, onion: 1, canned_tomatoes: 1, garlic: .25, rice: .5 }, [],
-  ['curry powder', 'vegetable oil', 'salt'],
-  ['Start the rice.',
-   'Cook diced onion in oil 5 minutes. Add garlic and 2 Tbsp curry powder for 1 minute.',
-   'Add the tomatoes, coconut milk and drained chickpeas. Simmer 15 minutes.',
-   'Stir in the spinach until wilted, season with salt, and serve over rice.']);
-R('lentil_soup', 'Hearty Lentil Soup', 50, 15,
-  { lentils: 1, carrots: .5, celery: .5, onion: 1, canned_tomatoes: 1, broth: 2, bread: 1 }, ['bread'],
-  ['olive oil', 'cumin', 'salt & pepper'],
-  ['Cook diced onion, carrot and celery in oil 8 minutes.',
-   'Add rinsed lentils, tomatoes, broth, 1 tsp cumin and 2 cups water.',
-   'Simmer 30–35 minutes until the lentils are tender. Season well.',
-   'Serve with bread for dunking.']);
-R('fried_rice', 'Veggie Fried Rice', 25, 0,
-  { rice: .5, eggs: .33, frozen_peas: 1, carrots: .5, green_onion: 1, garlic: .25 }, ['eggs'],
-  ['soy sauce', 'vegetable oil', 'sesame oil'],
-  ['Cook the rice and spread it on a tray to cool (leftover rice is even better).',
-   'Scramble 4 eggs in an oiled skillet and set aside.',
-   'Stir-fry diced carrots 3 minutes, then the peas, garlic and the white parts of the green onions.',
-   'Add the rice and fry 5 minutes. Stir in 3 Tbsp soy sauce, a few drops of sesame oil, the eggs and the green onion tops.']);
-R('primavera', 'Pasta Primavera', 30, 0,
-  { pasta: 1, zucchini: 1, bell_pepper: 1, tomatoes: .5, broccoli: .5, garlic: .25, parmesan: .5 }, ['parmesan'],
-  ['olive oil', 'salt & pepper'],
-  ['Boil the pasta in salted water. Save 1 cup of the water.',
-   'Sauté chopped zucchini, pepper and broccoli in olive oil 6–7 minutes. Add garlic and halved tomatoes for 2 minutes.',
-   'Toss with the pasta, a splash of pasta water and parmesan. Season with salt and pepper.']);
-R('baked_ziti', 'Baked Ziti with Spinach', 50, 15,
-  { pasta: 1, marinara: 1.5, mozzarella: 1, parmesan: .5, spinach: .5 }, [],
-  ['Italian seasoning', 'salt'],
-  ['Heat oven to 375°F. Boil the pasta 2 minutes less than the box says, then drain.',
-   'Mix the pasta with marinara, spinach and half the mozzarella.',
-   'Spread in a baking dish and top with the rest of the mozzarella and the parmesan.',
-   'Bake 20–25 minutes until bubbly.']);
-R('pizza', 'Homemade Pizza Night', 35, 20,
-  { pizza_dough: 2, marinara: 1, mozzarella: 2, mushrooms: 1, bell_pepper: 1 }, [],
-  ['olive oil', 'flour'],
-  ['Heat oven to 475°F with a sheet pan inside. Let the dough sit 20 minutes at room temperature.',
-   'Stretch the dough on a floured counter, then move it onto parchment.',
-   'Top with a thin layer of sauce, cheese, sliced mushrooms and peppers.',
-   'Slide onto the hot pan and bake 10–12 minutes.']);
-R('tofu_stirfry', 'Crispy Tofu & Veggie Stir-Fry', 30, 0,
-  { tofu: 2, broccoli: 1, bell_pepper: 1, mushrooms: 1, rice: .5, green_onion: 1 }, ['green_onion'],
-  ['soy sauce', 'cornstarch', 'maple syrup', 'vegetable oil'],
-  ['Start the rice. Press the tofu dry, cut it into cubes, and toss with 1 Tbsp cornstarch.',
-   'Fry the tofu in a hot oiled skillet until golden on all sides, about 8 minutes. Set aside.',
-   'Stir-fry broccoli, pepper and mushrooms 5 minutes.',
-   'Add the tofu back with 3 Tbsp soy sauce and 1 Tbsp maple syrup. Top with green onions and serve over rice.']);
-R('caesar_wraps', 'Chicken Caesar Wraps', 25, 0,
-  { chicken_breast: 1, romaine: 2, flour_tortilla: 1, parmesan: .5, greek_yogurt: .25, lemon: 1 }, [],
-  ['garlic powder', 'Dijon mustard', 'olive oil', 'salt & pepper'],
-  ['Season the chicken and cook in an oiled skillet 6–7 minutes per side to 165°F. Rest and slice.',
-   'Whisk ½ cup Greek yogurt, the lemon juice, ½ tsp garlic powder, 1 tsp Dijon, half the parmesan, salt and pepper.',
-   'Toss chopped romaine with the dressing and the rest of the parmesan.',
-   'Fill the tortillas with salad and chicken and roll up tightly.']);
-R('bbq_chicken', 'BBQ Chicken Sandwiches with Slaw', 40, 15,
-  { chicken_thigh: 2, bbq_sauce: 1, buns: 1, cabbage: .75 }, [],
-  ['mayo', 'vinegar', 'sugar', 'salt'],
-  ['Simmer the chicken thighs in ¾ cup BBQ sauce and ½ cup water, covered, 25 minutes.',
-   'Shred with two forks and stir in more sauce to taste.',
-   'Toss shredded cabbage with 3 Tbsp mayo, 1 Tbsp vinegar, 1 tsp sugar and salt.',
-   'Pile the chicken and slaw onto buns.']);
-R('greek_bowls', 'Greek Chicken Bowls', 35, 0,
-  { chicken_breast: 1.5, cucumber: 2, tomatoes: 1, rice: .5, greek_yogurt: .5, lemon: 1, onion: .5 }, ['greek_yogurt'],
-  ['olive oil', 'dried oregano', 'garlic powder', 'salt & pepper'],
-  ['Start the rice. Toss the chicken with oil, lemon juice, oregano, garlic powder, salt and pepper.',
-   'Cook the chicken in a hot skillet 6–7 minutes per side, then rest and slice.',
-   'Dice the cucumber, tomatoes and onion. Grate half a cucumber into the yogurt with salt for a quick tzatziki.',
-   'Build bowls with rice, chicken, the chopped salad and tzatziki.']);
-R('loaded_potatoes', 'Loaded Baked Potatoes', 65, 15,
-  { potatoes: 3, broccoli: 1, cheddar: 1, sour_cream: 1, green_onion: 1, bacon: .5 }, ['bacon', 'sour_cream', 'cheddar'],
-  ['olive oil', 'salt'],
-  ['Heat oven to 425°F. Rub the potatoes with oil and salt and bake 50–60 minutes until tender.',
-   'Cook the bacon until crisp and crumble it. Steam the broccoli 5 minutes.',
-   'Split the potatoes and fluff the insides with a fork.',
-   'Top with broccoli, cheese, sour cream, bacon and green onions.']);
-R('steak_dinner', 'Steak, Mashed Potatoes & Green Beans', 40, 0,
-  { steak: 1.5, potatoes: 2, green_beans: 1, butter: .25, milk: .125, garlic: .25 }, [],
-  ['olive oil', 'salt & pepper'],
-  ['Boil peeled, chunked potatoes in salted water 15 minutes. Drain and mash with butter, warm milk and salt.',
-   'Pat the steaks dry, season generously, and sear in a hot oiled skillet 4–5 minutes per side for medium-rare. Rest 5 minutes.',
-   'In the same pan, cook the green beans with garlic and a splash of water, covered, 5 minutes.',
-   'Slice the steak and serve with the potatoes and beans.']);
-R('peanut_noodles', 'Peanut Noodles with Crunchy Veggies', 20, 0,
-  { pasta: 1, peanut_butter: .5, cucumber: 1, carrots: .5, green_onion: 1, lime: 1 }, [],
-  ['soy sauce', 'honey', 'red pepper flakes'],
-  ['Boil the spaghetti, then rinse under cool water.',
-   'Whisk ½ cup peanut butter, 3 Tbsp soy sauce, 1 Tbsp honey, the lime juice and hot water until pourable.',
-   'Cut the cucumber and carrots into matchsticks.',
-   'Toss the noodles with the sauce, vegetables, green onions and a pinch of pepper flakes.']);
-
-// A published version of each dish, for the full write-up and photos.
-const SOURCES = {
-  sheet_chicken: { site: "Taste of Home", url: "https://www.tasteofhome.com/recipes/sheet-pan-lemon-garlic-chicken/" },
-  chicken_stirfry: { site: "Spend With Pennies", url: "https://www.spendwithpennies.com/chicken-and-broccoli-stir-fry/" },
-  fajitas: { site: "Budget Bytes", url: "https://www.budgetbytes.com/stovetop-chicken-fajitas/" },
-  tortilla_soup: { site: "Spend With Pennies", url: "https://www.spendwithpennies.com/chicken-tortilla-soup/" },
-  salmon: { site: "RecipeTin Eats", url: "https://www.recipetineats.com/lemon-garlic-salmon-tray-bake-easy-healthy/" },
-  shrimp_tacos: { site: "Budget Bytes", url: "https://www.budgetbytes.com/blackened-shrimp-tacos/" },
-  shrimp_pasta: { site: "Spend With Pennies", url: "https://www.spendwithpennies.com/garlic-shrimp-pasta/" },
-  beef_tacos: { site: "Taste of Home", url: "https://www.tasteofhome.com/recipes/tasty-tacos/" },
-  spaghetti: { site: "Spend With Pennies", url: "https://www.spendwithpennies.com/easy-meat-sauce/" },
-  burgers: { site: "The Kitchn", url: "https://www.thekitchn.com/how-to-make-burgers-on-the-stovetop-cooking-lessons-from-the-kitchn-217722" },
-  beef_stew: { site: "Once Upon a Chef", url: "https://www.onceuponachef.com/recipes/beef-stew-with-carrots-potatoes.html" },
-  stuffed_peppers: { site: "Spend With Pennies", url: "https://www.spendwithpennies.com/ground-turkey-stuffed-peppers/" },
-  turkey_chili: { site: "Taste of Home", url: "https://www.tasteofhome.com/recipes/turkey-chili/" },
-  pork_apples: { site: "Budget Bytes", url: "https://www.budgetbytes.com/apple-spice-pork-chops/" },
-  sausage_skillet: { site: "Taste of Home", url: "https://www.tasteofhome.com/recipes/potato-kielbasa-skillet/" },
-  carnitas: { site: "The Kitchn", url: "https://www.thekitchn.com/recipe-slow-cooker-pork-carnitas-121376" },
-  bacon_frittata: { site: "The Kitchn", url: "https://www.thekitchn.com/potato-frittata-recipe-23218306" },
-  veggie_frittata: { site: "Cookie and Kate", url: "https://cookieandkate.com/best-frittata-recipe/" },
-  sweet_potato_tacos: { site: "Cookie and Kate", url: "https://cookieandkate.com/sweet-potato-black-bean-tacos/" },
-  chickpea_curry: { site: "Love and Lemons", url: "https://www.loveandlemons.com/chickpea-curry/" },
-  lentil_soup: { site: "Love and Lemons", url: "https://www.loveandlemons.com/lentil-soup/" },
-  fried_rice: { site: "Budget Bytes", url: "https://www.budgetbytes.com/vegetable-fried-rice/" },
-  primavera: { site: "Budget Bytes", url: "https://www.budgetbytes.com/pasta-primavera/" },
-  baked_ziti: { site: "The Kitchn", url: "https://www.thekitchn.com/how-to-make-an-all-star-baked-ziti-231963" },
-  pizza: { site: "Love and Lemons", url: "https://www.loveandlemons.com/sheet-pan-pizza/" },
-  tofu_stirfry: { site: "Minimalist Baker", url: "https://minimalistbaker.com/tofu-that-tastes-good-stir-fry/" },
-  caesar_wraps: { site: "Taste of Home", url: "https://www.tasteofhome.com/recipes/chicken-caesar-wraps/" },
-  bbq_chicken: { site: "Budget Bytes", url: "https://www.budgetbytes.com/easy-bbq-chicken-sandwiches/" },
-  greek_bowls: { site: "Spend With Pennies", url: "https://www.spendwithpennies.com/greek-chicken-bowls/" },
-  loaded_potatoes: { site: "Budget Bytes", url: "https://www.budgetbytes.com/broccoli-cheddar-baked-potatoes/" },
-  steak_dinner: { site: "Once Upon a Chef", url: "https://www.onceuponachef.com/recipes/how-to-cook-steak-on-the-stovetop.html" },
-  peanut_noodles: { site: "Love and Lemons", url: "https://www.loveandlemons.com/peanut-noodles/" },
-};
-
-const RECIPE_BY_ID = Object.fromEntries(RECIPES.map(r => [r.id, r]));
-
-const STORES = {
-  'Kroger': 'Kroger', 'Walmart': 'Great Value', 'Publix': 'Publix', 'H-E-B': 'H-E-B', 'Aldi': 'Aldi',
-  'Safeway / Albertsons': 'Signature Select', 'Target': 'Good & Gather', 'Meijer': 'Meijer',
-  'Food Lion': 'Food Lion', 'Wegmans': 'Wegmans', 'Hy-Vee': 'Hy-Vee', 'Harris Teeter': 'Harris Teeter',
-  'Giant': 'Giant', 'ShopRite': 'Bowl & Basket', 'Stop & Shop': 'Stop & Shop', 'Costco': 'Kirkland', "Trader Joe's": "Trader Joe's",
-  'Acme Markets': 'Signature Select', 'ALDI': 'ALDI', 'Lidl': 'Lidl', "Wegman's": 'Wegmans',
-  'Other': 'Store brand',
-};
-
+// Stores whose ad Flipp or the ShopRite blog may not carry; for these she adds screenshots.
+const OTHER_STORES = ['ShopRite', 'Stop & Shop', 'Acme Markets', 'Wegmans', 'ALDI', 'Lidl', 'Target', 'Walmart', 'Costco', "Trader Joe's",
+  'Whole Foods', 'Kroger', 'Publix', 'H-E-B', 'Safeway / Albertsons', 'Food Lion', 'Giant', 'Harris Teeter', 'Hy-Vee', 'Meijer'];
+const AISLES = ['Produce', 'Meat & Seafood', 'Dairy & Eggs', 'Bakery', 'Pantry', 'Frozen', 'Snacks & Drinks', 'Household & Other'];
+const FOOD_AISLES = AISLES.slice(0, 6);
 
 /* ---------- State ---------- */
-const PEOPLE = 4;   // every plan feeds four
-const DINNERS = 5;  // and covers five dinners
-const STORE_KEY = 'weeklySpecial.v2';
+const STORE_KEY = 'weeklySpecial.v3';
 const DEFAULT_STATE = {
-  settings: { zip: '', store: '', code: '', pref: 'store' },
+  settings: { zip: '', store: '', code: '' },
   step: 0,         // setup question being asked; STEPS.length once setup is done
   flyers: null,    // {zip, list, at}: weekly ads near the ZIP
-  ad: [],          // sale items in use: [{key, sale, reg}]
-  adSource: null,  // {id, label, link}: where `ad` came from
-  plan: [],        // recipe ids
-  brand: {},       // key -> 'store' | 'name'
-  checked: {},     // key -> true
-  open: {},        // recipe id -> expanded
+  adSource: null,  // {id, label, link}: where `items` came from
+  items: [],       // everything on sale: [{name, deal, aisle}]
+  picked: {},      // item name -> true
+  recipes: [],     // [{title, url, uses, alsoNeed, minutes}]
+  added: {},       // recipe url -> true (its ingredients are on the list)
+  checked: {},     // shopping list line -> true
 };
 let state = load();
-let busy = null;   // what's loading right now, shown in the status card
-let problem = '';  // last error, shown in the status card
+let busy = null;           // what's loading in the status card
+let problem = '';          // last error, shown in the status card
+let searching = false;     // recipe search running
+let recipeProblem = '';
 
 function load() {
   try {
@@ -483,126 +221,18 @@ function save() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
 }
 
-/* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = n => '$' + (Math.round(n * 100) / 100).toFixed(2);
-const scale = () => PEOPLE / 4;
-const adMap = () => Object.fromEntries(state.ad.map(a => [a.key, a]));
-const storeBrand = () => STORES[state.settings.store] || 'Store brand';
-const hasBrands = it => it.b > it.s;
+const pickedNames = () => state.items.filter(i => state.picked[i.name]).map(i => i.name);
 
-const EIGHTHS = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞'];
-function fq(n) {
-  let r = Math.round(n * 8) / 8;
-  if (r === 0) r = .125;
-  const w = Math.floor(r);
-  return (w ? w : '') + EIGHTHS[Math.round((r - w) * 8)];
-}
-function unitWord(u, q) {
-  if (u === 'each') return '';
-  if (q <= 1 || ['lb', 'dozen', 'half gallon'].includes(u)) return u;
-  return u === 'box' ? 'boxes' : u === 'bunch' ? 'bunches' : u + 's';
-}
-function amount(key, q) {
-  const it = CATALOG[key];
-  return it.u === 'each' ? `${fq(q)} × ${it.n}` : `${fq(q)} ${unitWord(it.u, q)} ${it.n}`;
-}
-function perUnit(u) { return u === 'each' ? ' each' : '/' + (u === 'half gallon' ? '½ gal' : u); }
-function buyQty(key, q) {
-  return CATALOG[key].u === 'lb' ? Math.ceil(q * 4 - 1e-9) / 4 : Math.max(1, Math.ceil(q - 1e-9));
-}
-function brandFor(key) { return state.brand[key] || state.settings.pref; }
-function unitPrice(key, ad) {
-  if (ad[key]) return ad[key].sale;
-  const it = CATALOG[key];
-  return brandFor(key) === 'name' ? it.b : it.s;
-}
-
-/* Sizes a recipe for the household and prices it with this week's sale items. */
-function evalRecipe(r) {
-  const ad = adMap(), k = scale();
-  const ings = Object.entries(r.ings).map(([key, q]) => ({ key, qty: q * k, sale: !!ad[key] }));
-  let cost = 0, saleSave = 0;
-  const saleItems = [];
-  for (const i of ings) {
-    cost += i.qty * unitPrice(i.key, ad);
-    if (i.sale) {
-      saleItems.push(i.key);
-      saleSave += i.qty * Math.max(0, ad[i.key].reg - ad[i.key].sale);
-    }
-  }
-  const perServing = cost / PEOPLE;
-  const score = saleSave + 1.5 * saleItems.length - 0.5 * perServing;
-  return { r, ings, cost, perServing, saleSave, saleItems, score };
-}
-
-function candidates() {
-  return RECIPES.map(evalRecipe)
-    .sort((a, b) => b.score - a.score);
-}
-
-/* Combines the planned recipes into one shopping list with prices. */
-function buildList(planIds) {
-  const need = {}, pantry = new Set(), ad = adMap();
-  for (const id of planIds) {
-    const r = RECIPE_BY_ID[id];
-    if (!r) continue;
-    for (const i of evalRecipe(r).ings) need[i.key] = (need[i.key] || 0) + i.qty;
-    r.pantry.flatMap(p => p === 'salt & pepper' ? ['salt', 'pepper'] : [p]).forEach(p => pantry.add(p));
-  }
-  let total = 0, regular = 0, saleSave = 0, brandSave = 0;
-  const items = Object.entries(need).map(([key, q]) => {
-    const it = CATALOG[key], buy = buyQty(key, q), sale = ad[key];
-    const brand = sale ? 'sale' : (hasBrands(it) ? brandFor(key) : 'store');
-    const price = sale ? sale.sale : (brand === 'name' ? it.b : it.s);
-    const reg = sale ? Math.max(sale.reg, sale.sale) : it.b;
-    const cost = buy * price;
-    total += cost;
-    regular += buy * reg;
-    if (sale) saleSave += buy * (reg - sale.sale);
-    else if (brand === 'store') brandSave += buy * (it.b - it.s);
-    return { key, it, q, buy, sale, brand, price, cost, reg };
-  });
-  items.sort((a, b) => CATS.indexOf(a.it.c) - CATS.indexOf(b.it.c) || a.it.n.localeCompare(b.it.n));
-  return { items, pantry: [...pantry].sort(), total, regular, saleSave, brandSave };
-}
-
-function autoPlan() {
-  let pool = candidates();
-  if (state.ad.length) {
-    const sale = pool.filter(e => e.saleItems.length);
-    if (sale.length >= DINNERS) pool = sale;
-  }
-  const plan = [], mains = new Set();
-  const main = e => Object.keys(e.r.ings)[0];
-  while (plan.length < DINNERS && pool.length) {
-    pool.sort((a, b) => (b.score - (mains.has(main(b)) ? 6 : 0)) - (a.score - (mains.has(main(a)) ? 6 : 0)));
-    const pick = pool[0];
-    plan.push(pick.r.id);
-    mains.add(main(pick));
-    pool = pool.filter(e => e !== pick);
-  }
-  return plan;
-}
-
-
-function addAdItem(key, sale, reg) {
-  const it = CATALOG[key];
-  const r = reg && reg > 0 ? reg : Math.max(it.b, sale);
-  state.ad = state.ad.filter(a => a.key !== key);
-  state.ad.push({ key, sale: Math.round(sale * 100) / 100, reg: Math.round(r * 100) / 100 });
-}
-
-
-/* ---------- Loading the weekly ad ---------- */
+/* ---------- Server calls ---------- */
 async function api(path, opts = {}) {
   const headers = { ...(opts.headers || {}) };
   if (state.settings.code) headers['x-site-code'] = state.settings.code;
   const res = await fetch(path, { ...opts, headers });
   let body = null;
-  try { body = await res.json(); } catch (e) { /* not JSON */ }
-  if (!res.ok) throw new Error((body && body.error) || 'Something went wrong. Try again.');
+  try { body = JSON.parse((await res.text()).trim()); } catch (e) { /* not JSON */ }
+  if (!res.ok || !body || body.error) throw new Error((body && body.error) || 'Something went wrong. Try again.');
   return body;
 }
 
@@ -638,14 +268,10 @@ async function loadStores() {
   if (setupDone()) loadAd();
 }
 
-// Uses the current ad for the chosen store, if it isn't the one already in use.
+// Loads the current ad for the chosen store, unless it's the one already showing.
 async function loadAd() {
   const f = currentFlyer();
-  if (!f || (state.adSource && state.adSource.id === f.id)) return renderStatus();
-  if (!state.settings.code) {
-    problem = 'Tap Change next to Access code above and enter it to load the ad.';
-    return renderStatus();
-  }
+  if (!f || (state.adSource && state.adSource.id === f.id)) return render();
   busy = `Loading the ${f.merchant} ad. This can take up to a minute.`;
   problem = '';
   renderStatus();
@@ -660,10 +286,6 @@ async function loadAd() {
 }
 
 async function readScreenshots(files) {
-  if (!state.settings.code) {
-    problem = 'Tap Change next to Access code above and enter it first.';
-    return renderStatus();
-  }
   const found = [];
   problem = '';
   try {
@@ -683,17 +305,42 @@ async function readScreenshots(files) {
   render();
 }
 
-// Puts every matched sale item into use and plans the week around them.
+// Shows a new ad: every item, nothing picked yet.
 function useAd(items, source) {
-  state.ad = [];
-  items.filter(i => i.key && CATALOG[i.key] && i.sale > 0)
-    .sort((a, b) => b.sale - a.sale)
-    .forEach(i => addAdItem(i.key, i.sale, i.regular));
+  const seen = new Set();
+  state.items = items.filter(i => i && i.name && !seen.has(i.name) && seen.add(i.name))
+    .map(i => ({ name: i.name, deal: i.deal || '', aisle: AISLES.includes(i.aisle) ? i.aisle : 'Household & Other' }));
   state.adSource = source;
+  state.picked = {};
+  state.recipes = [];
+  state.added = {};
   state.checked = {};
-  state.open = {};
-  state.plan = autoPlan();
   save();
+}
+
+async function findRecipes() {
+  const items = pickedNames();
+  if (!items.length) return;
+  searching = true;
+  recipeProblem = '';
+  state.recipes = [];
+  state.added = {};
+  save();
+  render();
+  $('#recipesSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  try {
+    const { recipes } = await api('/api/recipes', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ items }),
+    });
+    state.recipes = recipes;
+    save();
+  } catch (e) {
+    recipeProblem = e.message;
+  }
+  searching = false;
+  render();
 }
 
 // Shrinks a photo so uploads stay small; the server and Claude don't need full resolution.
@@ -711,28 +358,6 @@ async function shrink(file) {
   }
 }
 
-
-/* ---------- Plan changes ---------- */
-function replan() {
-  state.plan = autoPlan();
-  state.checked = {};
-  save();
-  render();
-}
-
-// Replaces one dinner with the best recipe not already planned.
-function swap(id) {
-  const tried = state.swapped && state.swapped[id] ? state.swapped[id] : [];
-  const next = candidates().find(e => !state.plan.includes(e.r.id) && !tried.includes(e.r.id));
-  if (!next) return;
-  state.plan = state.plan.map(x => x === id ? next.r.id : x);
-  state.swapped = { [next.r.id]: [...tried, id] };
-  delete state.open[id];
-  save();
-  render();
-}
-
-/* ---------- Rendering ---------- */
 /* ---------- Setup questions, asked one at a time ---------- */
 const STEPS = ['zip', 'store', 'code'];
 const setupDone = () => state.step >= STEPS.length;
@@ -755,7 +380,7 @@ function renderStoreChoices() {
   const norm = n => n.toLowerCase().replace(/[^a-z]/g, '');
   const auto = [...new Set(f.map(x => x.merchant))].sort((a, b) => a.localeCompare(b));
   const autoKeys = new Set(auto.map(norm));
-  const manual = Object.keys(STORES).filter(n => n !== 'Other' && !autoKeys.has(norm(n)) && autoKeys.add(norm(n)));
+  const manual = OTHER_STORES.filter(n => !autoKeys.has(norm(n)) && autoKeys.add(norm(n)));
   const btn = n => `<button class="choice" data-store="${esc(n)}" aria-pressed="${n === s.store}">${esc(n)}</button>`;
   const others = `<div class="choices">${manual.map(btn).join('')}</div><p class="hint">For these stores you add screenshots of the weekly ad.</p>`;
   $('#storeChoices').innerHTML = auto.length
@@ -767,13 +392,12 @@ function renderStoreChoices() {
 
 function renderSetup() {
   const s = state.settings;
-  const done = setupDone();
   $('#answers').innerHTML = STEPS.slice(0, Math.min(state.step, STEPS.length)).map((step, i) => {
     const [label, value] = answerText(step);
     return `<li><span><span class="lbl">${label}</span> ${esc(value)}</span><button class="link" data-goto="${i}">Change</button></li>`;
   }).join('');
   STEPS.forEach((step, i) => { $(`#step-${step}`).hidden = i !== state.step; });
-  $('#results').hidden = !done;
+  $('#results').hidden = !setupDone();
   $('#zip').value = s.zip;
   $('#code').value = s.code;
   if (STEPS[state.step] === 'store') renderStoreChoices();
@@ -789,16 +413,12 @@ function advance() {
   state.step++;
   if (STEPS[state.step] === 'code' && state.settings.code) state.step++;
   save();
+  renderSetup();
   if (setupDone()) {
-    state.plan = autoPlan();
-    state.checked = {};
-    save();
-    renderSetup();
     render();
     loadAd();
     return;
   }
-  renderSetup();
   focusStep();
 }
 
@@ -809,6 +429,7 @@ function goTo(i) {
   focusStep();
 }
 
+/* ---------- Rendering ---------- */
 function renderStatus() {
   const el = $('#status');
   const s = state.settings;
@@ -816,18 +437,14 @@ function renderStatus() {
     el.innerHTML = `<div><span class="spinner"></span>${esc(busy)}</div>`;
     return;
   }
-  if (!/^\d{5}$/.test(s.zip)) {
-    el.innerHTML = `<div>Enter your ZIP code to load this week's sale ad.</div>`;
-    return;
-  }
   const auto = !!currentFlyer();
-  const n = state.ad.length;
+  const n = state.items.length;
   let msg;
   if (state.adSource && n) {
     const from = state.adSource.link ? ` <a href="${esc(state.adSource.link)}" target="_blank" rel="noopener">(source)</a>` : '';
-    msg = `<div><strong>Using ${n} sale item${n === 1 ? '' : 's'}</strong> from ${esc(state.adSource.label)}${from}.</div>`;
+    msg = `<div><strong>${n} items on sale</strong> in ${esc(state.adSource.label)}${from}.</div>`;
   } else if (state.adSource) {
-    msg = `<div>No recipe ingredients were on sale in ${esc(state.adSource.label)}. Dinners use regular prices.</div>`;
+    msg = `<div>Nothing on sale was found in ${esc(state.adSource.label)}.</div>`;
   } else if (auto) {
     msg = `<div>This week's ${esc(s.store)} ad hasn't loaded yet.</div>`;
   } else {
@@ -839,105 +456,111 @@ function renderStatus() {
   el.innerHTML = `${msg}<div class="row">${buttons}</div>${problem ? `<div style="flex-basis:100%;color:var(--accent)">${esc(problem)}</div>` : ''}`;
 }
 
-function dinnerCard(id) {
-  const r = RECIPE_BY_ID[id];
-  const e = evalRecipe(r);
-  const open = !!state.open[id];
-  const ad = adMap();
-  const time = r.time > r.active ? `${r.active} min hands-on, ${r.time >= 120 ? Math.round(r.time / 60 * 2) / 2 + ' hr' : r.time + ' min'} total` : `${r.time} min`;
-  const uses = e.saleItems.length
-    ? `<p class="uses"><span class="sale-tag">On sale</span> ${e.saleItems.map(k => esc(CATALOG[k].n.replace(/\s*\(.*\)/, ''))).join(', ')}</p>`
-    : '';
-  let body = '';
-  if (open) {
-    body = `<div class="body">
-      <ul>${e.ings.map(i => `<li>${esc(amount(i.key, i.qty))}${i.sale ? ` <span class="sale-tag">Sale ${money(ad[i.key].sale)}${perUnit(CATALOG[i.key].u)}</span>` : ''}</li>`).join('')}</ul>
-      <div class="small muted">From the pantry: ${esc(r.pantry.join(', '))}</div>
-      <ol>${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-      ${SOURCES[id] ? `<a class="src" href="${esc(SOURCES[id].url)}" target="_blank" rel="noopener">Full recipe at ${esc(SOURCES[id].site)} ↗</a>` : ''}
-    </div>`;
-  }
-  return `<li class="card dinner">
-    <h3>${esc(r.name)}</h3>
-    <div class="meta">${time} · about ${money(e.perServing)} a serving</div>
-    ${uses}
+function pickRow(item) {
+  return `<li><label class="pick">
+    <input type="checkbox" data-pick="${esc(item.name)}" ${state.picked[item.name] ? 'checked' : ''}>
+    <span class="name">${esc(item.name)}</span>
+    <span class="deal">${esc(item.deal)}</span>
+  </label></li>`;
+}
+
+function renderSale() {
+  $('#saleSection').hidden = !state.items.length;
+  if (!state.items.length) return;
+  const byAisle = a => state.items.filter(i => i.aisle === a);
+  const food = FOOD_AISLES.map(a => ({ a, list: byAisle(a) })).filter(g => g.list.length);
+  const rest = AISLES.slice(6).flatMap(byAisle);
+  $('#saleList').innerHTML =
+    food.map(g => `<div class="aisle">${esc(g.a)}</div><ul class="pick-list">${g.list.map(pickRow).join('')}</ul>`).join('') +
+    (rest.length ? `<details class="more-items"><summary>Snacks, drinks and household (${rest.length})</summary><ul class="pick-list">${rest.map(pickRow).join('')}</ul></details>` : '');
+  renderPickCount();
+}
+
+function renderPickCount() {
+  const n = pickedNames().length;
+  $('#pickCount').textContent = n ? `${n} picked` : 'Tick a few items';
+  $('#findBtn').disabled = !n || searching;
+  $('#findBtn').textContent = searching ? 'Searching...' : 'Find recipes';
+}
+
+function recipeCard(r) {
+  const added = !!state.added[r.url];
+  return `<li class="card recipe">
+    <h3><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></h3>
+    <div class="meta">Cooking Light${r.minutes ? ` · ${r.minutes} min` : ''}</div>
+    ${r.uses.length ? `<div class="uses">${r.uses.map(u => `<span class="sale-tag">${esc(u)}</span>`).join('')}</div>` : ''}
+    ${r.alsoNeed.length ? `<p class="need">Also needs: ${esc(r.alsoNeed.join(', '))}</p>` : ''}
     <div class="row">
-      <button class="btn sm plain" data-open="${id}">${open ? 'Hide recipe' : 'Recipe'}</button>
-      <button class="btn sm plain" data-swap="${id}">Swap</button>
+      <a class="btn sm plain" href="${esc(r.url)}" target="_blank" rel="noopener">Open recipe ↗</a>
+      <button class="btn sm ${added ? 'added' : ''}" data-add="${esc(r.url)}">${added ? '✓ On my list' : '+ Add to list'}</button>
     </div>
-    ${body}
   </li>`;
 }
 
-function renderDinners() {
-  $('#dinners').innerHTML = state.plan.length
-    ? state.plan.filter(id => RECIPE_BY_ID[id]).map(dinnerCard).join('')
-    : `<li class="empty">No dinners could be planned. Tap Start over to try again.</li>`;
+function renderRecipes() {
+  const show = searching || recipeProblem || state.recipes.length;
+  $('#recipesSection').hidden = !show;
+  if (!show) return;
+  if (searching) {
+    $('#recipes').innerHTML = `<div class="card"><span class="spinner"></span>Searching Cooking Light for recipes with your picks. This takes about a minute.</div>`;
+  } else if (recipeProblem) {
+    $('#recipes').innerHTML = `<div class="card" style="color:var(--accent)">${esc(recipeProblem)}</div>`;
+  } else {
+    $('#recipes').innerHTML = `<ul class="recipes">${state.recipes.map(recipeCard).join('')}</ul>`;
+  }
+}
+
+// The list: picked sale items, then other ingredients from recipes on the list.
+function listLines() {
+  const sale = state.items.filter(i => state.picked[i.name]).map(i => ({ key: `sale:${i.name}`, text: i.name, deal: i.deal }));
+  const have = new Set(sale.map(l => l.text.toLowerCase()));
+  const extra = [];
+  for (const r of state.recipes) {
+    if (!state.added[r.url]) continue;
+    for (const n of r.alsoNeed) {
+      const k = n.toLowerCase();
+      if (have.has(k)) continue;
+      have.add(k);
+      extra.push({ key: `need:${k}`, text: n });
+    }
+  }
+  return { sale, extra };
 }
 
 function renderList() {
-  const L = buildList(state.plan);
-  if (!state.plan.length) {
-    $('#list').innerHTML = '<p class="empty">Your list appears here once dinners are planned.</p>';
-    return;
-  }
-  const saved = L.regular - L.total;
-  let html = '', cat = '';
-  for (const i of L.items) {
-    if (i.it.c !== cat) {
-      if (cat) html += '</ul>';
-      cat = i.it.c;
-      html += `<div class="cat">${esc(cat)}</div><ul class="shop">`;
-    }
-    const qty = i.it.u === 'each' ? `${fq(i.buy)} ×` : `${fq(i.buy)} ${unitWord(i.it.u, i.buy)}`;
-    let sub;
-    if (i.sale) sub = `<span class="sale-tag">Sale</span> ${money(i.price)}${perUnit(i.it.u)} <span class="strike">${money(i.reg)}</span>`;
-    else if (hasBrands(i.it)) {
-      const other = i.brand === 'store' ? 'name' : 'store';
-      sub = `${i.brand === 'store' ? esc(storeBrand()) : 'Name brand'} ${money(i.price)} · <button data-brand="${i.key}:${other}">${other === 'store' ? 'switch to store brand' : 'switch to name brand'}</button>`;
-    } else sub = `${money(i.price)}${perUnit(i.it.u)}`;
-    html += `<li class="${state.checked[i.key] ? 'done' : ''}">
-      <input type="checkbox" data-check="${i.key}" ${state.checked[i.key] ? 'checked' : ''} aria-label="Got ${esc(i.it.n)}">
-      <div><div class="what">${esc(qty)} ${esc(i.it.n)}</div><div class="sub">${sub}</div></div>
-      <div class="cost">${money(i.cost)}</div>
-    </li>`;
-  }
-  if (cat) html += '</ul>';
+  const { sale, extra } = listLines();
+  $('#listSection').hidden = !sale.length;
+  if (!sale.length) return;
+  const line = l => `<li class="${state.checked[l.key] ? 'done' : ''}">
+    <input type="checkbox" data-check="${esc(l.key)}" ${state.checked[l.key] ? 'checked' : ''} aria-label="Got ${esc(l.text)}">
+    <div><div class="what">${esc(l.text)}</div>${l.deal ? `<div class="deal">On sale ${esc(l.deal)}</div>` : ''}</div>
+  </li>`;
   $('#list').innerHTML = `
-    <div class="totals">
-      <div><div class="num">${money(L.total)}</div><div class="lbl">Total</div></div>
-      <div class="save"><div class="num">${money(saved)}</div><div class="lbl">You save</div></div>
-      <div><div class="num">${money(L.total / (state.plan.length * PEOPLE))}</div><div class="lbl">Per serving</div></div>
-    </div>
-    ${html}
-    <div class="cat">Check the pantry for</div>
-    <p class="small" style="margin:0">${esc(L.pantry.join(', '))}</p>`;
+    <div class="cat">On sale</div><ul class="shop">${sale.map(line).join('')}</ul>
+    ${extra.length ? `<div class="cat">Also buy for your recipes</div><ul class="shop">${extra.map(line).join('')}</ul>`
+      : `<p class="hint">Tap “Add to list” on a recipe to add the rest of its ingredients here.</p>`}`;
 }
 
 function render() {
   renderStatus();
-  renderDinners();
+  renderSale();
+  renderRecipes();
   renderList();
 }
 
 function listText() {
-  const L = buildList(state.plan);
-  const lines = ['The Weekly Special', '', 'Dinners:', ...state.plan.map(id => '• ' + RECIPE_BY_ID[id].name)];
-  let cat = '';
-  for (const i of L.items) {
-    if (i.it.c !== cat) { cat = i.it.c; lines.push('', cat.toUpperCase()); }
-    const qty = i.it.u === 'each' ? fq(i.buy) + ' ×' : fq(i.buy) + ' ' + unitWord(i.it.u, i.buy);
-    lines.push(`☐ ${qty} ${i.it.n}${i.sale ? ' (SALE)' : ''}: ${money(i.cost)}`);
-  }
-  lines.push('', `Total about ${money(L.total)}, saving ${money(L.regular - L.total)}`);
+  const { sale, extra } = listLines();
+  const lines = [`Grocery list (${state.settings.store})`, '', 'ON SALE', ...sale.map(l => `☐ ${l.text} (${l.deal})`)];
+  if (extra.length) lines.push('', 'ALSO BUY', ...extra.map(l => `☐ ${l.text}`));
+  const recipes = state.recipes.filter(r => state.added[r.url]);
+  if (recipes.length) lines.push('', 'RECIPES', ...recipes.map(r => `${r.title}: ${r.url}`));
   return lines.join('\n');
 }
 
 /* ---------- Events ---------- */
-function setSetting(k, v, then) {
+function setSetting(k, v) {
   state.settings[k] = v;
   save();
-  if (then) then();
 }
 
 for (const id of ['zip', 'code']) {
@@ -950,20 +573,28 @@ $('#adPhotos').addEventListener('change', e => {
   e.target.value = '';
   if (files.length) readScreenshots(files);
 });
+$('#saleList').addEventListener('change', e => {
+  const name = e.target.dataset.pick;
+  if (name === undefined) return;
+  if (e.target.checked) state.picked[name] = true; else delete state.picked[name];
+  save();
+  renderPickCount();
+  renderList();
+});
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('button, input');
+  const t = e.target.closest('button, input[type=checkbox][data-check]');
   if (!t) return;
   const d = t.dataset;
   if (d.store) {
     if (d.store !== state.settings.store) {
-      state.ad = []; state.adSource = null; problem = '';
+      state.items = []; state.adSource = null; state.picked = {}; state.recipes = []; problem = '';
     }
     setSetting('store', d.store);
     return advance();
   }
   if (d.goto) return goTo(parseInt(d.goto, 10));
-  if (t.dataset.next !== undefined) {
+  if (d.next !== undefined) {
     if (STEPS[state.step] === 'zip') {
       const zip = $('#zip').value.replace(/\D/g, '');
       if (zip.length !== 5) {
@@ -985,11 +616,19 @@ document.addEventListener('click', e => {
     }
     return advance();
   }
-  if (d.open) { state.open[d.open] = !state.open[d.open]; save(); return renderDinners(); }
-  if (d.swap) return swap(d.swap);
-  if (d.brand) { const [k, b] = d.brand.split(':'); state.brand[k] = b; save(); return renderList(); }
-  if (d.check) { state.checked[d.check] = t.checked; save(); t.closest('li').classList.toggle('done', t.checked); return; }
-  if (t.id === 'replanBtn') return replan();
+  if (d.add) {
+    if (state.added[d.add]) delete state.added[d.add]; else state.added[d.add] = true;
+    save();
+    renderRecipes();
+    return renderList();
+  }
+  if (d.check) {
+    state.checked[d.check] = t.checked;
+    save();
+    t.closest('li').classList.toggle('done', t.checked);
+    return;
+  }
+  if (t.id === 'findBtn') return findRecipes();
   if (t.id === 'photoBtn') return $('#adPhotos').click();
   if (t.id === 'reloadBtn') { state.adSource = null; return loadAd(); }
   if (t.id === 'shareBtn') {
@@ -1007,10 +646,7 @@ const sunday = new Date();
 sunday.setDate(sunday.getDate() - sunday.getDay());
 $('#dateline').textContent = `Week of ${sunday.toLocaleDateString(undefined, { month: 'long', day: 'numeric' })}`;
 renderSetup();
-if (setupDone()) {
-  if (!state.plan.length) state.plan = autoPlan();
-  render();
-}
+if (setupDone()) render();
 const stale = !state.flyers || state.flyers.zip !== state.settings.zip || Date.now() - state.flyers.at > 6 * 3600e3;
 if (/^\d{5}$/.test(state.settings.zip)) { if (stale) loadStores(); else if (setupDone()) loadAd(); }
 focusStep();
