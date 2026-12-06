@@ -1,4 +1,4 @@
-import { checkCode, extractItems, ExtractError, IMAGE_PROMPT, json } from '../_lib/extract.js';
+import { extractItems, ExtractError, IMAGE_PROMPT, json } from '../_lib/extract.js';
 
 const MAX_IMAGES = 8;
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -13,8 +13,6 @@ function base64(buf) {
 
 // POST /api/read-ad (multipart: images[], text, store) -> sale items read by Claude.
 export async function onRequestPost({ request, env }) {
-  const denied = checkCode(request, env);
-  if (denied) return denied;
   let form;
   try {
     form = await request.formData();

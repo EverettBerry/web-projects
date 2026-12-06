@@ -21,20 +21,17 @@ Neither Flipp nor the blog is an official API. If either changes, that store's a
    - Root directory: `weekly-special`
    - Build command: `npm install`
    - Build output directory: `public`
-3. Under **Settings → Variables and Secrets**, add two secrets:
-   - `ANTHROPIC_API_KEY`: an API key from console.anthropic.com
-   - `SITE_CODE`: any short code. The site asks for it on the Your Kitchen tab, so strangers can't spend your API credit.
+3. Under **Settings → Variables and Secrets**, add the secret `ANTHROPIC_API_KEY`: an API key from console.anthropic.com. The site has no sign-in, so anyone with the link uses this key; set a monthly spend limit in the Console.
 4. Deploy. Every push to the branch redeploys.
 
 ## Costs
 
-Each ad load or screenshot read is one Claude Opus 5.5 request, roughly 10 to 15 cents. Each recipe search is one request with up to six web searches, roughly 15 to 25 cents. Hosting is free on Cloudflare's free plan.
+Each ad load or screenshot read is one Claude Opus 5.5 request, roughly 10 to 15 cents. Each recipe search is one request with up to eight web searches and four page fetches, roughly 15 to 25 cents. Hosting is free on Cloudflare's free plan.
 
 ## Run locally
 
 ```
 npm install
 echo 'ANTHROPIC_API_KEY=sk-ant-...' > .dev.vars
-echo 'SITE_CODE=test' >> .dev.vars
 npm run dev
 ```

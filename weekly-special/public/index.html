@@ -144,12 +144,6 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
       <div id="storeChoices"></div>
     </div>
 
-    <div class="step" id="step-code" hidden>
-      <h2>Enter the access code</h2>
-      <input id="code" autocomplete="off" autocapitalize="off" placeholder="Ask whoever set this up" aria-label="Access code">
-      <p class="hint">You only need to enter it once on this phone.</p>
-      <div class="next"><button class="btn" data-next>Show the sale</button></div>
-    </div>
   </section>
 
   <div id="results" hidden>
@@ -191,7 +185,7 @@ const FOOD_AISLES = AISLES.slice(0, 6);
 /* ---------- State ---------- */
 const STORE_KEY = 'weeklySpecial.v3';
 const DEFAULT_STATE = {
-  settings: { zip: '', store: '', code: '' },
+  settings: { zip: '', store: '' },
   step: 0,         // setup question being asked; STEPS.length once setup is done
   flyers: null,    // {zip, list, at}: weekly ads near the ZIP
   adSource: null,  // {id, label, link}: where `items` came from
@@ -228,7 +222,6 @@ const pickedNames = () => state.items.filter(i => state.picked[i.name]).map(i =>
 /* ---------- Server calls ---------- */
 async function api(path, opts = {}) {
   const headers = { ...(opts.headers || {}) };
-  if (state.settings.code) headers['x-site-code'] = state.settings.code;
   const res = await fetch(path, { ...opts, headers });
   let body = null;
   try { body = JSON.parse((await res.text()).trim()); } catch (e) { /* not JSON */ }
@@ -359,14 +352,13 @@ async function shrink(file) {
 }
 
 /* ---------- Setup questions, asked one at a time ---------- */
-const STEPS = ['zip', 'store', 'code'];
+const STEPS = ['zip', 'store'];
 const setupDone = () => state.step >= STEPS.length;
 
 function answerText(step) {
   const s = state.settings;
   if (step === 'zip') return ['ZIP', s.zip];
-  if (step === 'store') return ['Store', s.store];
-  return ['Access code', 'Saved'];
+  return ['Store', s.store];
 }
 
 function renderStoreChoices() {
@@ -399,7 +391,6 @@ function renderSetup() {
   STEPS.forEach((step, i) => { $(`#step-${step}`).hidden = i !== state.step; });
   $('#results').hidden = !setupDone();
   $('#zip').value = s.zip;
-  $('#code').value = s.code;
   if (STEPS[state.step] === 'store') renderStoreChoices();
 }
 
@@ -408,10 +399,9 @@ function focusStep() {
   if (el) el.focus();
 }
 
-// Moves to the next question, skipping the access code once it's saved.
+// Moves to the next question; after the last one, loads the ad.
 function advance() {
   state.step++;
-  if (STEPS[state.step] === 'code' && state.settings.code) state.step++;
   save();
   renderSetup();
   if (setupDone()) {
@@ -563,7 +553,7 @@ function setSetting(k, v) {
   save();
 }
 
-for (const id of ['zip', 'code']) {
+for (const id of ['zip']) {
   $(`#${id}`).addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); document.querySelector(`#step-${id} [data-next]`).click(); }
   });
@@ -607,12 +597,6 @@ document.addEventListener('click', e => {
         state.flyers = null;
         loadStores();
       }
-    }
-    if (STEPS[state.step] === 'code') {
-      const code = $('#code').value.trim();
-      if (!code) return $('#code').focus();
-      setSetting('code', code);
-      problem = '';
     }
     return advance();
   }

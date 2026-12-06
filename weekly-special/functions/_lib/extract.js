@@ -154,12 +154,6 @@ export async function findRecipes(env, picks) {
   return { recipes, debug };
 }
 
-export function checkCode(request, env) {
-  if (!env.SITE_CODE) return null;
-  if (request.headers.get('x-site-code') === env.SITE_CODE) return null;
-  return json({ error: 'Enter the access code first.' }, 401);
-}
-
 export function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
     status,

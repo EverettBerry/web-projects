@@ -1,12 +1,10 @@
-import { checkCode, ExtractError, findRecipes } from '../_lib/extract.js';
+import { ExtractError, findRecipes } from '../_lib/extract.js';
 
 // POST /api/recipes {items: ["Chicken thighs", ...]} -> Cooking Light recipes using them.
 // The search can take over a minute, longer than Cloudflare waits for a first byte,
 // so the response starts right away and sends a space every 15 seconds until the
 // JSON is ready. Leading spaces don't affect JSON.parse.
 export async function onRequestPost({ request, env }) {
-  const denied = checkCode(request, env);
-  if (denied) return denied;
   let body;
   try {
     body = await request.json();

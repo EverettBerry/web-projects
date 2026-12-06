@@ -1,6 +1,6 @@
 import { flyerItems } from '../_lib/flipp.js';
 import { shopRiteItems } from '../_lib/lrwc.js';
-import { checkCode, extractItems, ExtractError, json, LIST_PROMPT } from '../_lib/extract.js';
+import { extractItems, ExtractError, json, LIST_PROMPT } from '../_lib/extract.js';
 
 const dollars = p => (!p ? '' : p.includes('$') ? p : `$${p}`);
 
@@ -8,8 +8,6 @@ const dollars = p => (!p ? '' : p.includes('$') ? p : `$${p}`);
 // with a short name, the deal as printed and an aisle.
 // Flipp circulars have numeric ids; ShopRite weeks from the deal blog are "lrwc-<post id>".
 export async function onRequestGet({ request, env, waitUntil }) {
-  const denied = checkCode(request, env);
-  if (denied) return denied;
   const url = new URL(request.url);
   const flyer = url.searchParams.get('flyer') || '';
   const store = (url.searchParams.get('store') || 'grocery store').slice(0, 60);
