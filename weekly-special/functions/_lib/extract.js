@@ -75,7 +75,7 @@ const RECIPE_SITE = 'cookinglight.com';
 const recipePrompt = picks => `Find Cooking Light dinner recipes for a family of four that use these grocery items, which are on sale this week:
 ${picks.map(p => `- ${p}`).join('\n')}
 
-Search cookinglight.com and pick 5 recipe pages (URLs under cookinglight.com/recipes/). Each recipe should use at least one of the items above; recipes that use several are better, and together they should cover as many of the items as you can. Vary the main dish.
+Search cookinglight.com for each item, and open Cooking Light roundup pages (like "best chicken recipes") when they list better matches. Pick 5 dinner main dishes, each a single recipe page (a URL under cookinglight.com/recipes/). Each recipe should feature at least one of the items above; recipes that use several are better, and together they should cover as many of the items as you can. Vary the main dish, and skip desserts, drinks and side dishes.
 
 Reply with only a JSON array, no other text:
 [{"title": "...", "url": "https://www.cookinglight.com/recipes/...", "uses": ["items from the list above that the recipe uses, worded exactly as listed"], "alsoNeed": ["other main ingredients to buy, short, max 8, skip salt, pepper, oil and water"], "minutes": total time as a number or null}]
@@ -93,10 +93,13 @@ function parseJsonArray(text) {
 }
 
 // Searches Cooking Light for recipes that use the picked sale items. Only URLs
-// that came back from the search itself are kept.
+// that came back from the search or a fetched Cooking Light page are kept.
 export async function findRecipes(env, picks) {
   const claude = client(env);
-  const tools = [{ type: 'web_search_20260318', name: 'web_search', max_uses: 6, allowed_domains: [RECIPE_SITE] }];
+  const tools = [
+    { type: 'web_search_20260318', name: 'web_search', max_uses: 8, allowed_domains: [RECIPE_SITE] },
+    { type: 'web_fetch_20260318', name: 'web_fetch', max_uses: 4, allowed_domains: [RECIPE_SITE] },
+  ];
   const messages = [{ role: 'user', content: recipePrompt(picks) }];
   const seen = new Set();
   let msg, container;
